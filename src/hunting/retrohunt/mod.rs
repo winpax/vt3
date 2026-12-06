@@ -23,7 +23,7 @@ impl VtClient {
         //! let vt = VtClient::new("Your API Key");
         //! vt.get_retrohunt_jobs(Some("10"), None, None);
         //! ```
-        let url = format!("{}/intelligence/retrohunt_jobs", &self.endpoint);
+        let url = format!("{}/intelligence/retrohunt_jobs", self.endpoint);
         let mut query_params: Vec<(&str, &str)> = Vec::new();
         if let Some(l) = limit {
             query_params.push(("limit", l))
@@ -54,7 +54,7 @@ impl VtClient {
         //! let vt = VtClient::new("Your API Key");
         //! vt.get_retrohunt_job(1);
         //! ```
-        let url = format!("{}/intelligence/retrohunt_jobs/{}", &self.endpoint, job_id);
+        let url = format!("{}/intelligence/retrohunt_jobs/{}", self.endpoint, job_id);
         http_get(&self.api_key, &self.user_agent, &url).await
     }
 
@@ -72,7 +72,7 @@ impl VtClient {
         //! let mut data = SubmitRetrohuntJob::default();
         //! vt.create_retrohunt_job(&data);
         //! ```
-        let url = format!("{}/intelligence/retrohunt_jobs", &self.endpoint);
+        let url = format!("{}/intelligence/retrohunt_jobs", self.endpoint);
         http_body_post(&self.api_key, &self.user_agent, &url, data).await
     }
 
@@ -86,7 +86,7 @@ impl VtClient {
         //! let vt = VtClient::new("Your API Key");
         //! vt.delete_retrohunt_job(1);
         //! ```
-        let url = format!("{}/intelligence/retrohunt_jobs/{}", &self.endpoint, job_id);
+        let url = format!("{}/intelligence/retrohunt_jobs/{}", self.endpoint, job_id);
         http_delete(&self.api_key, &self.user_agent, &url).await
     }
 
@@ -103,7 +103,7 @@ impl VtClient {
         let job_id = job_id.to_string();
         let url = format!(
             "{}/intelligence/retrohunt_jobs/{}/abort",
-            &self.endpoint, job_id
+            self.endpoint, job_id
         );
         let form_data = &[("id", job_id.as_str())];
         http_post(&self.api_key, &self.user_agent, &url, form_data).await

@@ -21,7 +21,7 @@ impl VtClient {
         //! println!("{:?}", vt.url_scan(url).await);
         //! # })
         //! ```
-        let url = format!("{}/urls", &self.endpoint);
+        let url = format!("{}/urls", self.endpoint);
         let form_data = &[("public_api.url", resource_url)];
         http_post(&self.api_key, &self.user_agent, &url, form_data).await
     }
@@ -41,7 +41,7 @@ impl VtClient {
         //! # })
         //! ```
         let url_id = resource_id.split('-').nth(1).unwrap_or(resource_id);
-        let url = format!("{}/urls/{}/analyse", &self.endpoint, url_id);
+        let url = format!("{}/urls/{}/analyse", self.endpoint, url_id);
         let form_data = &[("public_api.url", resource_id)];
         http_post(&self.api_key, &self.user_agent, &url, form_data).await
     }
@@ -62,7 +62,7 @@ impl VtClient {
         //! ```
         let url = format!(
             "{}/urls/{}",
-            &self.endpoint,
+            self.endpoint,
             STANDARD.encode(resource_url).replace('=', "")
         );
         http_get(&self.api_key, &self.user_agent, &url).await
@@ -86,7 +86,7 @@ impl VtClient {
         //! # })
         //! ```
         let url_id = resource_id.split('-').nth(1).unwrap_or(resource_id);
-        let url = format!("{}/urls/{}", &self.endpoint, url_id);
+        let url = format!("{}/urls/{}", self.endpoint, url_id);
         http_get(&self.api_key, &self.user_agent, &url).await
     }
 }

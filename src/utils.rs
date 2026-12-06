@@ -1,3 +1,4 @@
+use reqwest::Body;
 use reqwest::{multipart::Form, Client, Response, StatusCode};
 use serde::de::DeserializeOwned;
 use serde::Serialize;
@@ -30,7 +31,7 @@ where
     use tokio_util::io::StreamReader;
 
     fn convert_error(err: reqwest::Error) -> std::io::Error {
-        std::io::Error::new(std::io::ErrorKind::Other, err)
+        std::io::Error::other(err)
     }
 
     let status = resp.status();
@@ -92,12 +93,12 @@ pub(crate) async fn http_get_with_params<T>(
 where
     T: DeserializeOwned,
 {
+    let url = reqwest::Url::parse_with_params(url, query_params)?;
     let client = Client::builder().user_agent(user_agent).build()?;
     let resp = client
         .get(url)
         .header("x-apikey", api_key)
         .header("Accept", "application/json")
-        .query(query_params)
         .send()
         .await?;
     process_resp(resp).await
@@ -113,11 +114,17 @@ pub(crate) async fn http_post<T>(
 where
     T: DeserializeOwned,
 {
+    let mut form = Form::new();
+    for (key, value) in form_data {
+        form = form.text(key.to_string(), value.to_string());
+    }
+    let form_stream = form.into_stream();
+
     let client = Client::builder().user_agent(user_agent).build()?;
     let resp = client
         .post(url)
         .header("x-apikey", api_key)
-        .form(form_data)
+        .body(Body::wrap_stream(form_stream))
         .send()
         .await?;
     process_resp(resp).await

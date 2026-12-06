@@ -32,7 +32,7 @@ impl VtClient {
         //! println!("{:?}", vt.ip_info("192.168.2.1").await);
         //! # })
         //! ```
-        let url = format!("{}/ip_addresses/{}", &self.endpoint, ip_address);
+        let url = format!("{}/ip_addresses/{}", self.endpoint, ip_address);
         http_get(&self.api_key, &self.user_agent, &url).await
     }
 
@@ -48,7 +48,7 @@ impl VtClient {
         //! println!("{:?}", vt.ip_comments("192.168.2.1").await);
         //! # })
         //! ```
-        let url = format!("{}/ip_addresses/{}/comments", &self.endpoint, ip_address);
+        let url = format!("{}/ip_addresses/{}/comments", self.endpoint, ip_address);
         http_get(
             self.api_key.as_str(),
             self.user_agent.as_str(),
@@ -81,7 +81,7 @@ impl VtClient {
         //! println!("{:?}", vt.add_ip_comment("192.168.2.1", attrs).await);
         //! # })
         //! ```
-        let url = format!("{}/ip_addresses/{}/comments", &self.endpoint, ip_address);
+        let url = format!("{}/ip_addresses/{}/comments", self.endpoint, ip_address);
         let body = create_comment_req(attrs);
         http_body_post(
             self.api_key.as_str(),

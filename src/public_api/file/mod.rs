@@ -24,7 +24,7 @@ impl VtClient {
         //! let vt = VtClient::new("Your API Key");
         //! vt.file_info("44d88612fea8a8f36de82e1278abb02f");
         //! ```
-        let url = format!("{}/files/{}", &self.endpoint, id);
+        let url = format!("{}/files/{}", self.endpoint, id);
         http_get(&self.api_key, &self.user_agent, &url).await
     }
 
@@ -46,7 +46,7 @@ impl VtClient {
             f.read_to_end(&mut buffer)?;
         }
         let form_data = Form::new().part("file", Part::bytes(buffer).file_name(file.to_owned()));
-        let url = format!("{}/files", &self.endpoint);
+        let url = format!("{}/files", self.endpoint);
         http_multipart_post(&self.api_key, &self.user_agent, &url, form_data).await
     }
 
@@ -61,7 +61,7 @@ impl VtClient {
         //! let vt = VtClient::new("Your API Key");
         //! vt.file_rescan("44d88612fea8a8f36de82e1278abb02f");
         //! ```
-        let url = format!("{}/files/{}/analyse", &self.endpoint, id);
+        let url = format!("{}/files/{}/analyse", self.endpoint, id);
         let form_data = &[("id", id)];
         http_post(&self.api_key, &self.user_agent, &url, form_data).await
     }

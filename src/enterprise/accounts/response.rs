@@ -45,7 +45,7 @@ pub struct Attributes {
     pub email: Option<String>,
     #[serde(rename = "has_2fa")]
     pub has_2fa: Option<bool>,
-    #[serde(rename = "first_name")]
+    #[serde(rename = "profile_phrase")]
     pub profile_phrase: Option<String>,
     #[serde(rename = "first_name")]
     pub first_name: Option<String>,

@@ -16,7 +16,7 @@ impl VtClient {
         //! println!("{:?}", vt.domain_info("google.com").await)
         //! # })
         //! ```
-        let url = format!("{}/domains/{}", &self.endpoint, domain);
+        let url = format!("{}/domains/{}", self.endpoint, domain);
         http_get(&self.api_key, &self.user_agent, &url).await
     }
 }

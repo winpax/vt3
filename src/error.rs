@@ -46,6 +46,8 @@ pub enum VtError {
     Json(serde_json::Error),
     #[error("{0}")]
     Reqwest(#[from] reqwest::Error),
+    #[error("{0}")]
+    Url(#[from] url::ParseError),
 }
 
 impl From<serde_json::Error> for VtError {
