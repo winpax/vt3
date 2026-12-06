@@ -5,7 +5,6 @@ mod response;
 pub use super::comment::CommentAttributes;
 use super::comment::{Comment, Comments};
 
-use super::file::VtFiles;
 use super::relationships::RelatedCollections;
 
 pub use super::votes::VoteAttributes;
@@ -126,6 +125,8 @@ impl VtClient {
             Relationships::CommunicatingFiles
             | Relationships::DownloadedFiles
             | Relationships::ReferrerFiles => {
+                use super::file::VtFiles;
+
                 let files: VtFiles = http_get(
                     self.api_key.as_str(),
                     self.user_agent.as_str(),

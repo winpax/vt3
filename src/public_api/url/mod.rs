@@ -1,13 +1,11 @@
 mod response;
 use response::{Root, ScanRoot};
 
-use crate::{
-    utils::{http_get, http_post},
-    VtClient, VtResult,
-};
+use crate::{utils::http_get, VtClient, VtResult};
 use base64::{engine::general_purpose::STANDARD, Engine as _};
 
 impl VtClient {
+    #[cfg(feature = "uploads")]
     pub async fn url_scan(&self, resource_url: &str) -> VtResult<ScanRoot> {
         //! Scan an URL
         //!
@@ -23,9 +21,10 @@ impl VtClient {
         //! ```
         let url = format!("{}/urls", self.endpoint);
         let form_data = &[("public_api.url", resource_url)];
-        http_post(&self.api_key, &self.user_agent, &url, form_data).await
+        crate::utils::http_post(&self.api_key, &self.user_agent, &url, form_data).await
     }
 
+    #[cfg(feature = "uploads")]
     pub async fn url_rescan(&self, resource_id: &str) -> VtResult<ScanRoot> {
         //! Re-analyse/Re-Scan an URL
         //!
@@ -43,7 +42,7 @@ impl VtClient {
         let url_id = resource_id.split('-').nth(1).unwrap_or(resource_id);
         let url = format!("{}/urls/{}/analyse", self.endpoint, url_id);
         let form_data = &[("public_api.url", resource_id)];
-        http_post(&self.api_key, &self.user_agent, &url, form_data).await
+        crate::utils::http_post(&self.api_key, &self.user_agent, &url, form_data).await
     }
 
     pub async fn url_info(&self, resource_url: &str) -> VtResult<Root> {

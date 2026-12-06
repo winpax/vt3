@@ -1,5 +1,5 @@
 use reqwest::Body;
-use reqwest::{multipart::Form, Client, Response, StatusCode};
+use reqwest::{Client, Response, StatusCode};
 use serde::de::DeserializeOwned;
 use serde::Serialize;
 
@@ -104,6 +104,7 @@ where
     process_resp(resp).await
 }
 
+#[cfg(any(feature = "uploads", feature = "hunting"))]
 /// POST to a URL
 pub(crate) async fn http_post<T>(
     api_key: &str,
@@ -114,7 +115,7 @@ pub(crate) async fn http_post<T>(
 where
     T: DeserializeOwned,
 {
-    let mut form = Form::new();
+    let mut form = reqwest::multipart::Form::new();
     for (key, value) in form_data {
         form = form.text(key.to_string(), value.to_string());
     }
@@ -130,12 +131,13 @@ where
     process_resp(resp).await
 }
 
+#[cfg(feature = "uploads")]
 /// POST to a URL with multipart form_data
 pub(crate) async fn http_multipart_post<T>(
     api_key: &str,
     user_agent: &str,
     url: &str,
-    form_data: Form,
+    form_data: reqwest::multipart::Form,
 ) -> VtResult<T>
 where
     T: DeserializeOwned,
