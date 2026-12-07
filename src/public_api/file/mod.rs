@@ -2,35 +2,42 @@ mod model;
 mod response;
 
 pub use model::VtFiles;
+use response::Root;
 
-mod implementation {
+use crate::{utils::http_get, VtClient, VtResult};
+
+impl VtClient {
+    pub async fn file_info(&self, id: &str) -> VtResult<Root> {
+        //! Retrieve public_api.file scan reports
+        //! id: SHA-256, SHA-1 or MD5 identifying the public_api.file
+        //!
+        //! ## Example Usage
+        //! ```rust
+        //! use async_vt3::VtClient;
+        //!
+        //! let vt = VtClient::new("Your API Key");
+        //! vt.file_info("44d88612fea8a8f36de82e1278abb02f");
+        //! ```
+        let url = format!("{}/files/{}", self.endpoint, id);
+        http_get(&self.api_key, &self.user_agent, &url).await
+    }
+}
+
+mod upload_impl {
     #![cfg(feature = "uploads")]
 
-    use super::response::{Root, ScanRoot};
-    use reqwest::multipart::{Form, Part};
     use std::{fs::File, io::Read};
 
+    use reqwest::multipart::{Form, Part};
+
+    use super::response::ScanRoot;
+
     use crate::{
-        utils::{http_get, http_multipart_post, http_post},
+        utils::{http_multipart_post, http_post},
         VtClient, VtResult,
     };
 
     impl VtClient {
-        pub async fn file_info(&self, id: &str) -> VtResult<Root> {
-            //! Retrieve public_api.file scan reports
-            //! id: SHA-256, SHA-1 or MD5 identifying the public_api.file
-            //!
-            //! ## Example Usage
-            //! ```rust
-            //! use async_vt3::VtClient;
-            //!
-            //! let vt = VtClient::new("Your API Key");
-            //! vt.file_info("44d88612fea8a8f36de82e1278abb02f");
-            //! ```
-            let url = format!("{}/files/{}", self.endpoint, id);
-            http_get(&self.api_key, &self.user_agent, &url).await
-        }
-
         pub async fn file_scan(&self, file: &str) -> VtResult<ScanRoot> {
             //! Upload and scan a public_api.file
             //!
