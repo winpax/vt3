@@ -50,6 +50,8 @@ pub enum VtError {
     Reqwest(#[from] reqwest::Error),
     #[error("{0}")]
     Url(#[from] url::ParseError),
+    #[error("File upload too large for VT API")]
+    FileTooLarge,
 }
 
 impl From<serde_json::Error> for VtError {

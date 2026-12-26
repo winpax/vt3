@@ -23,12 +23,14 @@ impl VtClient {
     }
 }
 
+#[cfg(feature = "uploads")]
 mod upload_impl {
-    #![cfg(feature = "uploads")]
 
-    use std::{fs::File, io::Read, path::Path};
+    use std::path::Path;
+    use tokio::fs::File;
 
     use reqwest::multipart::{Form, Part};
+    use url::Url;
 
     use super::response::ScanRoot;
 
@@ -36,6 +38,11 @@ mod upload_impl {
         utils::{http_multipart_post, http_post},
         VtClient, VtResult,
     };
+
+    #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+    pub struct FileUploadUrl {
+        data: Url,
+    }
 
     impl VtClient {
         pub async fn file_scan(&self, path: impl AsRef<Path>) -> VtResult<ScanRoot> {
@@ -50,25 +57,49 @@ mod upload_impl {
             //! println!("{:?}", vt.file_scan("data/eicar.com.txt").await);
             //! # })
             //! ```
+            const MAX_UPLOAD: u64 = 32_000_000;
+            const MAX_TOTAL_UPLOAD: u64 = 650_000_000;
 
             use crate::error::VtError;
             let path = path.as_ref();
-            let mut f = File::open(path)?;
+            let mut f = File::open(path).await?;
+            let size = f.metadata().await?.len();
+            if size > MAX_TOTAL_UPLOAD {
+                return Err(VtError::FileTooLarge);
+            }
+
+            let upload_url = if size > MAX_UPLOAD {
+                use crate::utils::http_get;
+                let url = format!("{}/files/upload_url", self.endpoint);
+                let resp: FileUploadUrl = http_get(&self.api_key, &self.user_agent, &url).await?;
+
+                resp.data
+            } else {
+                self.endpoint.join("/file")?
+            };
+
             let mut buffer = Vec::new();
             {
-                f.read_to_end(&mut buffer)?;
+                use tokio::io::AsyncReadExt;
+
+                f.read_to_end(&mut buffer).await?;
             }
             let form_data = Form::new().part(
                 "file",
-                Part::bytes(buffer).file_name(
+                Part::stream_with_length(f, size).file_name(
                     path.file_name()
                         .ok_or(VtError::MissingFileName)?
                         .to_string_lossy()
                         .to_string(),
                 ),
             );
-            let url = format!("{}/files", self.endpoint);
-            http_multipart_post(&self.api_key, &self.user_agent, &url, form_data).await
+            http_multipart_post(
+                &self.api_key,
+                &self.user_agent,
+                upload_url.as_str(),
+                form_data,
+            )
+            .await
         }
 
         pub async fn file_rescan(&self, id: &str) -> VtResult<ScanRoot> {

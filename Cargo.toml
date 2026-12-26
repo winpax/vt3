@@ -33,7 +33,7 @@ serde_json = "1.0"
 thiserror = "2.0"
 tokio = { version = "1.54", optional = true }
 tokio-util = { version = "0.7", features = ["io"], optional = true }
-url = { version = "2.5.9", default-features = false }
+url = { version = "2.5", default-features = false }
 
 [dev-dependencies]
 tokio      = { version = "1.54", features = ["full"] }
@@ -46,7 +46,7 @@ feeds      = ["async-compression", "bzip2", "futures", "tokio", "tokio-util"]
 hunting    = []
 native-tls = ["reqwest/native-tls"]
 rustls     = ["reqwest/rustls"]
-uploads    = ["reqwest/multipart", "reqwest/stream"]
+uploads    = ["reqwest/multipart", "reqwest/stream", "tokio/fs", "url/serde"]
 
 [profile.release]
 codegen-units    = 1

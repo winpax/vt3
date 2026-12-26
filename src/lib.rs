@@ -30,12 +30,13 @@ pub mod error;
 mod utils;
 
 use error::VtError;
+use url::Url;
 pub type VtResult<T> = Result<T, VtError>;
 
 #[derive(Clone)]
 pub struct VtClient {
     api_key: String,
-    endpoint: String,
+    endpoint: Url,
     user_agent: String,
 }
 
@@ -51,7 +52,11 @@ impl VtClient {
         //! ```
         VtClient {
             api_key: api_key.into(),
-            endpoint: "https://www.virustotal.com/api/v3".into(),
+            endpoint: unsafe {
+                "https://www.virustotal.com/api/v3"
+                    .parse()
+                    .unwrap_unchecked()
+            },
             user_agent: DEFAULT_USER_AGENT.into(),
         }
     }
@@ -71,6 +76,9 @@ mod tests {
     fn test_vtclient() {
         let vt_client = VtClient::new("someapikey");
         assert_eq!(vt_client.api_key, "someapikey");
-        assert_eq!(vt_client.endpoint, "https://www.virustotal.com/api/v3")
+        assert_eq!(
+            vt_client.endpoint.to_string(),
+            "https://www.virustotal.com/api/v3"
+        )
     }
 }
