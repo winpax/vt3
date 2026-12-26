@@ -26,7 +26,7 @@ impl VtClient {
 mod upload_impl {
     #![cfg(feature = "uploads")]
 
-    use std::{fs::File, io::Read};
+    use std::{fs::File, io::Read, path::Path};
 
     use reqwest::multipart::{Form, Part};
 
@@ -38,7 +38,7 @@ mod upload_impl {
     };
 
     impl VtClient {
-        pub async fn file_scan(&self, file: &str) -> VtResult<ScanRoot> {
+        pub async fn file_scan(&self, path: impl AsRef<Path>) -> VtResult<ScanRoot> {
             //! Upload and scan a public_api.file
             //!
             //! ## Example Usage
@@ -50,13 +50,23 @@ mod upload_impl {
             //! println!("{:?}", vt.file_scan("data/eicar.com.txt").await);
             //! # })
             //! ```
-            let mut f = File::open(file)?;
+
+            use crate::error::VtError;
+            let path = path.as_ref();
+            let mut f = File::open(path)?;
             let mut buffer = Vec::new();
             {
                 f.read_to_end(&mut buffer)?;
             }
-            let form_data =
-                Form::new().part("file", Part::bytes(buffer).file_name(file.to_owned()));
+            let form_data = Form::new().part(
+                "file",
+                Part::bytes(buffer).file_name(
+                    path.file_name()
+                        .ok_or(VtError::MissingFileName)?
+                        .to_string_lossy()
+                        .to_string(),
+                ),
+            );
             let url = format!("{}/files", self.endpoint);
             http_multipart_post(&self.api_key, &self.user_agent, &url, form_data).await
         }

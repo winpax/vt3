@@ -38,6 +38,8 @@ pub enum VtError {
     InvalidArgumentError,
     #[error("The API request is invalid or malformed. The message usually provides details about why the request is not valid.")]
     BadRequestError,
+    #[error("File path did not contain a name")]
+    MissingFileName,
     #[error("Unknown error.")]
     Unknown,
     #[error("{0}")]
